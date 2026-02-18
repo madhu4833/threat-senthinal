@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threat Sentinel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      width: 360px;
+      min-height: 520px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #ffffff;
+      color: #1a1a1a;
+      overflow: hidden;
+    }
+    
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        transform: translate(-50%, 20px);
+        opacity: 0;
+      }
+      to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideDown {
+      from {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+      to {
+        transform: translate(-50%, 20px);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Spinner */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    
+    /* Header */
+    .header {
+      background: #000000;
+      color: white;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .logo img {
+      width: 24px;
+      height: 24px;
+      filter: brightness(0) invert(1);
+    }
+    
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: #22c55e;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+    }
+    
+    .status-badge.offline {
+      background: #ef4444;
+    }
+    
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    
+    /* Current Site */
+    .site-section {
+      padding: 20px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    
+    .site-url {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .site-url-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .security-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .score-badge {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 4px solid #22c55e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      background: white;
+      color: #1a1a1a;
+    }
+    
+    .score-badge.warning {
+      border-color: #f59e0b;
+      color: #f59e0b;
+    }
+    
+    .score-badge.danger {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+    
+    .score-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-top: 2px;
+      color: #666;
+    }
+    
+    .status-info {
+      flex: 1;
+    }
+    
+    .status-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+    }
+    
+    .status-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    
+    .tag {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      background: #f3f4f6;
+      color: #1a1a1a;
+      border: 1px solid #e5e5e5;
+    }
+    section {
+      padding: 20px;
+      background: #f9fafb;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    
+    .stats-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    
+    .stat-card {
+      text-align: center;
+      padding: 12px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e5e5e5;
+    }
+    
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Security Features */
+    .features-section {
+      padding: 20px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Security Features */
+    .features-section {
+      padding: 20px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .feature-item:last-child {
+      border-bottom: none;
+    }
+    
+    .feature-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+    
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+    
+    .feature-text {
+      flex: 1;
+    }
+    
+    .feature-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 2px;
+    }
+    
+    .feature-desc {
+      font-size: 11px;
+      color: #666;
+    }
+    
+    /* Toggle Switch */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .toggle.active {
+      background: #000000;
+    }
+    
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s;
+    }
+    
+    .toggle.active::after {
+      transform: translateX(20px);
+    }
+    
+    /* Actions */
+    .actions-section {
+      padding: 20px;
+      display: grid;
+      gap: 10px;
+    }
+    
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: #000000;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #1a1a1a;
+      transform: translateY(-1px);
+    }
+    
+    .btn-primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.7;
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: #1a1a1a;
+      border: 1px solid #e5e5e5;
+    }
+    
+    .btn-secondary:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    
+    .btn-secondary:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+      border-color: #e5e7eb;
+    }
+    
+    /* Footer */
+    .footer {
+      padding: 12px 20px;
+      background: #f9fafb;
+      border-top: 1px solid #e5e5e5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #666;
+    }
+    
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #e5e5e5;
+      border-top-color: #1a1a1a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Email Analysis Section */
+    .email-section {
+      padding: 20px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      display: none;
+    }
+    
+    .email-section.visible {
+      display: block;
+    }
+    
+    .email-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    
+    .email-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .email-score {
+      font-size: 24px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    
+    .email-score.safe {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    
+    .email-score.warning {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    
+    .email-score.danger {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .email-indicators {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    
+    .indicator-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #f9fafb;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    
+    .indicator-label {
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .indicator-value {
+      font-weight: 600;
+      color: #1a1a1a;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #e5e7eb;
+    }
+    
+    .indicator-value.safe {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    
+    .indicator-value.medium {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    
+    .indicator-value.high {
+      background: #fee2e2;
+      color: #dc2626;
+      font-weight: 700;
+    }
+    
+    .email-recommendations {
+      margin-top: 12px;
+      padding: 12px;
+      background: #fef3c7;
+      border-left: 3px solid #f59e0b;
+      border-radius: 4px;
+    }
+    
+    .recommendation-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+    
+    .recommendation-list {
+      font-size: 11px;
+      color: #78350f;
+      line-height: 1.6;
+    }
+    
+    .recommendation-list li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <div class="logo">
+        <img src="icon.png" alt="Threat Sentinel">
+        <span>Threat Sentinel</span>
+      </div>
+      <div class="status-badge" id="statusBadge">
+        <div class="status-dot"></div>
+        <span id="statusText">Active</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-section">
+    <div class="site-url">
+      <span>🌐</span>
+      <span class="site-url-text" id="currentUrl">Loading...</span>
+    </div>
+    <div class="security-status">
+      <div class="score-badge" id="scoreBadge">
+        <div id="scoreValue">--</div>
+        <div class="score-label">SAFE</div>
+      </div>
+      <div class="status-info">
+        <div class="status-title" id="statusTitle">Analyzing...</div>
+        <div class="status-tags" id="statusTags">
+          <div class="tag">🔍 Scanning</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-section">
+    <div class="stats-title">Today's Protection</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="threatsBlocked">0</div>
+        <div class="stat-label">Blocked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="urlsChecked">0</div>
+        <div class="stat-label">Checked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="emailsScanned">0</div>
+        <div class="stat-label">Emails</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Analysis Results Section -->
+  <div class="email-section" id="emailSection">
+    <div class="email-header">
+      <div class="email-title">
+        <span>📧</span>
+        <span>Last Email Scan</span>
+      </div>
+      <div class="email-score" id="emailScore">--</div>
+    </div>
+    <div class="email-indicators" id="emailIndicators">
+      <!-- Indicators will be populated by JavaScript -->
+    </div>
+    <div class="email-recommendations" id="emailRecommendations" style="display: none;">
+      <div class="recommendation-title">⚠️ Security Recommendations</div>
+      <ul class="recommendation-list" id="recommendationList">
+        <!-- Recommendations will be populated by JavaScript -->
+      </ul>
+    </div>
+  </div>
+
+  <div class="features-section">
+    <div class="feature-item">
+      <div class="feature-info">
+        <div class="feature-icon">🚫</div>
+        <div class="feature-text">
+          <div class="feature-label">Auto-Block</div>
+          <div class="feature-desc">Block threats automatically</div>
+        </div>
+      </div>
+      <div class="toggle active" id="toggleAutoBlock"></div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-info">
+        <div class="feature-icon">🔔</div>
+        <div class="feature-text">
+          <div class="feature-label">Notifications</div>
+          <div class="feature-desc">Alert on threats</div>
+        </div>
+      </div>
+      <div class="toggle active" id="toggleNotifications"></div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-info">
+        <div class="feature-icon">📧</div>
+        <div class="feature-text">
+          <div class="feature-label">Email Scan</div>
+          <div class="feature-desc">Gmail & Outlook</div>
+        </div>
+      </div>
+      <div class="toggle active" id="toggleEmailScan"></div>
+    </div>
+  </div>
+
+  <div class="actions-section">
+    <button class="btn btn-primary" id="scanCurrentPage">
+      <span>🔍</span>
+      <span>Scan This Page</span>
+    </button>
+    <button class="btn btn-primary" id="scanEmail" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+      <span>📧</span>
+      <span>Scan Email</span>
+    </button>
+    <button class="btn btn-secondary" id="viewDashboard">
+      <span>📊</span>
+      <span>Open Dashboard</span>
+    </button>
+    <button class="btn btn-secondary" id="submitToDashboard" style="display: none;">
+      <span>📤</span>
+      <span>Submit to Dashboard</span>
+    </button>
+    <button class="btn btn-secondary" id="viewHistory">
+      <span>📜</span>
+      <span>View Activity History</span>
+    </button>
+  </div>
+
+  <div class="footer">
+    <div class="sync-status" id="syncStatus">
+      <span>Synced</span>
+    </div>
+    <div id="lastUpdate">Just now</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

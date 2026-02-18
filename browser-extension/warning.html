@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚠️ Malicious Website Blocked</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 600px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+    p {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      opacity: 0.95;
+    }
+    .url {
+      background: rgba(0,0,0,0.2);
+      padding: 12px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      margin: 20px 0;
+      word-break: break-all;
+    }
+    .buttons {
+      margin-top: 30px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: white;
+      color: #dc2626;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">🛡️</div>
+    <h1>Malicious Website Blocked</h1>
+    <p>Threat Sentinel has blocked access to this website because it has been identified as malicious or dangerous.</p>
+    
+    <div class="url" id="blockedUrl"></div>
+
+    <p><strong>Why was this blocked?</strong></p>
+    <p>This website exhibits characteristics of phishing, malware distribution, or other malicious activity.</p>
+
+    <div class="buttons">
+      <button class="btn btn-primary" onclick="goBack()">◀ Go Back (Safe)</button>
+      <button class="btn btn-secondary" onclick="proceedAnyway()">Proceed Anyway (Unsafe)</button>
+    </div>
+  </div>
+
+  <script>
+    // Get blocked URL and reason from query parameters
+    const params = new URLSearchParams(window.location.search);
+    const blockedUrl = params.get('url');
+    const reason = params.get('reason') || 'Malicious indicators detected';
+    
+    document.getElementById('blockedUrl').textContent = blockedUrl || 'Unknown URL';
+    
+    // Update reason if provided
+    const reasonElement = document.querySelector('p:nth-of-type(3)');
+    if (reason && reasonElement) {
+      reasonElement.innerHTML = `<strong>Reason:</strong> ${reason}`;
+    }
+
+    function goBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.close();
+      }
+    }
+
+    function proceedAnyway() {
+      if (confirm('⚠️ FINAL WARNING\n\nYou are about to visit a website flagged as malicious.\n\nThis could result in:\n• Identity theft\n• Stolen credentials\n• Malware infection\n• Financial loss\n• Data breach\n\nAre you ABSOLUTELY SURE you want to continue?')) {
+        // Log the bypass attempt
+        console.warn('🛡️ User bypassed security warning for:', blockedUrl);
+        window.location.href = blockedUrl;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="60" fill="url(#iconGrad)"/>
+  
+  <!-- Shield -->
+  <path d="M64 20 L95 35 L95 60 Q95 85 64 105 Q33 85 33 60 L33 35 Z" 
+        fill="#fff" stroke="#fff" stroke-width="2"/>
+  
+  <!-- Shield inner gradient -->
+  <path d="M64 30 L85 40 L85 60 Q85 75 64 90 Q43 75 43 60 L43 40 Z" 
+        fill="url(#iconGrad)" opacity="0.8"/>
+  
+  <!-- Check mark -->
+  <path d="M50 60 L60 70 L78 50" 
+        stroke="#fff" stroke-width="6" stroke-linecap="round" 
+        stroke-linejoin="round" fill="none"/>
+</svg>
